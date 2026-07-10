@@ -358,6 +358,45 @@ describe('Chart.controllers.bubble', function() {
       expect(point.options.borderWidth).toBe(2);
       expect(point.options.radius).toBe(20);
     });
+
+    it ('should treat hoverRadius as additional radius for bubbles sized via the radius option', async function() {
+      // https://aictpo.atlassian.net/browse/HOME-180
+      // When bubbles are sized via the `radius` option (no per-point `r`),
+      // hoverRadius must be *added* to the base radius: hoverRadius:0 keeps the
+      // size, hoverRadius:n grows it by n.
+      var chart = window.acquireChart({
+        type: 'bubble',
+        data: {
+          datasets: [{
+            data: [{x: 5, y: 5}]
+          }]
+        },
+        options: {
+          elements: {
+            point: {
+              radius: 20,
+              hoverRadius: 0
+            }
+          }
+        }
+      });
+      var point = chart.getDatasetMeta(0).data[0];
+
+      await jasmine.triggerMouseEvent(chart, 'mousemove', point);
+      expect(point.options.radius).toBe(20);
+
+      await jasmine.triggerMouseEvent(chart, 'mouseout', point);
+      expect(point.options.radius).toBe(20);
+
+      Chart.helpers.merge(chart.options.elements.point, {hoverRadius: 6});
+      chart.update();
+
+      await jasmine.triggerMouseEvent(chart, 'mousemove', point);
+      expect(point.options.radius).toBe(20 + 6);
+
+      await jasmine.triggerMouseEvent(chart, 'mouseout', point);
+      expect(point.options.radius).toBe(20);
+    });
   });
 
   it('should not override tooltip title and label callbacks', async() => {

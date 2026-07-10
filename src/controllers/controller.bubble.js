@@ -158,11 +158,14 @@ export default class BubbleController extends DatasetController {
     }
 
     // Custom radius resolution
-    const radius = values.radius;
-    if (mode !== 'active') {
-      values.radius = 0;
-    }
-    values.radius += valueOrDefault(parsed && parsed._custom, radius);
+    // `values.radius` is the hover-resolved radius in active mode, so it is only
+    // the *extra* radius to add on hover. The base radius (used when a point has
+    // no custom `r`) must come from a default-mode resolve, not from the
+    // hover-resolved value, otherwise hoverRadius stops behaving as additional
+    // radius (see HOME-180).
+    const radius = mode === 'active' ? values.radius : 0;
+    const baseRadius = super.resolveDataElementOptions(index).radius;
+    values.radius = radius + valueOrDefault(parsed && parsed._custom, baseRadius);
 
     return values;
   }
