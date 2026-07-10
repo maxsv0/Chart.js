@@ -1306,5 +1306,35 @@ describe('Chart.DatasetController', function() {
         mode: 'unshift4'
       }));
     });
+
+    it('should reflect the current index after shifting data and indexable options', function() {
+      var chart = acquireChart({
+        type: 'line',
+        data: {
+          datasets: [{
+            data: [{x: 1, y: 1}, {x: 2, y: 2}, {x: 3, y: 3}, {x: 4, y: 4}],
+            backgroundColor: ['c0', 'c1', 'c2', 'c3']
+          }]
+        },
+      });
+      var meta = chart.getDatasetMeta(0);
+
+      expect(meta.data[0].options.backgroundColor).toEqual('c0');
+      expect(meta.data[1].options.backgroundColor).toEqual('c1');
+
+      chart.data.datasets[0].data.shift();
+      chart.data.datasets[0].backgroundColor.shift();
+      chart.update();
+
+      // The element that moved to position 0 must resolve the option at its new index.
+      expect(meta.controller.getContext(0, false, 'shifted')).toEqual(jasmine.objectContaining({
+        dataIndex: 0,
+        index: 0,
+        raw: {x: 2, y: 2}
+      }));
+      expect(meta.data[0].options.backgroundColor).toEqual('c1');
+      expect(meta.data[1].options.backgroundColor).toEqual('c2');
+      expect(meta.data[2].options.backgroundColor).toEqual('c3');
+    });
   });
 });
