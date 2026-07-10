@@ -1,5 +1,6 @@
 import Element from '../core/core.element';
-import {toTRBL} from '../helpers/helpers.options';
+import {addRoundedRectPath} from '../helpers/helpers.canvas';
+import {toTRBL, toTRBLCorners} from '../helpers/helpers.options';
 
 /**
  * Helper function to get the bounds of the bar regardless of the orientation
@@ -81,26 +82,61 @@ function parseBorderWidth(bar, maxW, maxH) {
 	};
 }
 
+function parseBorderRadius(bar, maxW, maxH) {
+	const value = bar.options.borderRadius;
+	const o = toTRBLCorners(value);
+	const maxR = Math.min(maxW, maxH);
+	const skip = parseBorderSkipped(bar);
+
+	return {
+		topLeft: skipOrLimit(skip.top || skip.left, o.topLeft, 0, maxR),
+		topRight: skipOrLimit(skip.top || skip.right, o.topRight, 0, maxR),
+		bottomLeft: skipOrLimit(skip.bottom || skip.left, o.bottomLeft, 0, maxR),
+		bottomRight: skipOrLimit(skip.bottom || skip.right, o.bottomRight, 0, maxR)
+	};
+}
+
 function boundingRects(bar) {
 	const bounds = getBarBounds(bar);
 	const width = bounds.right - bounds.left;
 	const height = bounds.bottom - bounds.top;
 	const border = parseBorderWidth(bar, width / 2, height / 2);
+	const radius = parseBorderRadius(bar, width / 2, height / 2);
 
 	return {
 		outer: {
 			x: bounds.left,
 			y: bounds.top,
 			w: width,
-			h: height
+			h: height,
+			radius
 		},
 		inner: {
 			x: bounds.left + border.l,
 			y: bounds.top + border.t,
 			w: width - border.l - border.r,
-			h: height - border.t - border.b
+			h: height - border.t - border.b,
+			radius: {
+				topLeft: Math.max(0, radius.topLeft - Math.max(border.t, border.l)),
+				topRight: Math.max(0, radius.topRight - Math.max(border.t, border.r)),
+				bottomLeft: Math.max(0, radius.bottomLeft - Math.max(border.b, border.l)),
+				bottomRight: Math.max(0, radius.bottomRight - Math.max(border.b, border.r)),
+			}
 		}
 	};
+}
+
+function hasRadius(radius) {
+	return radius.topLeft || radius.topRight || radius.bottomLeft || radius.bottomRight;
+}
+
+/**
+ * Add a path of a rectangle to the current sub-path
+ * @param {CanvasRenderingContext2D} ctx Context
+ * @param {*} rect Bounding rect
+ */
+function addNormalRectPath(ctx, rect) {
+	ctx.rect(rect.x, rect.y, rect.w, rect.h);
 }
 
 function inRange(bar, x, y, useFinalPosition) {
@@ -133,20 +169,28 @@ export default class BarElement extends Element {
 	draw(ctx) {
 		const options = this.options;
 		const {inner, outer} = boundingRects(this);
+		const rounded = hasRadius(outer.radius);
+		const addRectPath = rounded ? addRoundedRectPath : addNormalRectPath;
 
 		ctx.save();
 
 		if (outer.w !== inner.w || outer.h !== inner.h) {
 			ctx.beginPath();
-			ctx.rect(outer.x, outer.y, outer.w, outer.h);
+			addRectPath(ctx, outer);
 			ctx.clip();
-			ctx.rect(inner.x, inner.y, inner.w, inner.h);
+			addRectPath(ctx, inner);
 			ctx.fillStyle = options.borderColor;
 			ctx.fill('evenodd');
 		}
 
 		ctx.fillStyle = options.backgroundColor;
-		ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+		if (rounded) {
+			ctx.beginPath();
+			addRectPath(ctx, inner);
+			ctx.fill();
+		} else {
+			ctx.fillRect(inner.x, inner.y, inner.w, inner.h);
+		}
 
 		ctx.restore();
 	}
@@ -183,7 +227,8 @@ BarElement.id = 'bar';
  */
 BarElement.defaults = {
 	borderSkipped: 'start',
-	borderWidth: 0
+	borderWidth: 0,
+	borderRadius: 0
 };
 
 /**

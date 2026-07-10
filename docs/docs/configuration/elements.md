@@ -80,6 +80,7 @@ Global bar options: `Chart.defaults.elements.bar`.
 | `borderWidth` | `number` | `0` | Bar stroke width.
 | `borderColor` | `Color` | `Chart.defaults.color` | Bar stroke color.
 | `borderSkipped` | `string` | `'start'` | Skipped (excluded) border: `'start'`, `'end'`, `'bottom'`, `'left'`, `'top'` or `'right'`.
+| `borderRadius` | <code>number&#124;object</code> | `0` | Bar corner radius (in pixels). A number applies to all corners; an object (`{topLeft, topRight, bottomLeft, bottomRight}`) sets them individually. Corners on the `borderSkipped` edge and the bar base stay square.
 
 ## Arc Configuration
 

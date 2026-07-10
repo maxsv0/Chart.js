@@ -233,6 +233,45 @@ export function drawPoint(ctx, options, x, y) {
 }
 
 /**
+ * Adds a rounded rectangle path to the current sub-path.
+ * @param {CanvasRenderingContext2D} ctx - Canvas 2D Context
+ * @param {object} rect - Bounding rect
+ * @param {number} rect.x - x position
+ * @param {number} rect.y - y position
+ * @param {number} rect.w - width
+ * @param {number} rect.h - height
+ * @param {object} rect.radius - Corner radii (topLeft, topRight, bottomLeft, bottomRight)
+ * @private
+ */
+export function addRoundedRectPath(ctx, rect) {
+	const {x, y, w, h, radius} = rect;
+
+	// top left arc
+	ctx.arc(x + radius.topLeft, y + radius.topLeft, radius.topLeft, -HALF_PI, PI, true);
+
+	// line from top left to bottom left
+	ctx.lineTo(x, y + h - radius.bottomLeft);
+
+	// bottom left arc
+	ctx.arc(x + radius.bottomLeft, y + h - radius.bottomLeft, radius.bottomLeft, PI, HALF_PI, true);
+
+	// line from bottom left to bottom right
+	ctx.lineTo(x + w - radius.bottomRight, y + h);
+
+	// bottom right arc
+	ctx.arc(x + w - radius.bottomRight, y + h - radius.bottomRight, radius.bottomRight, HALF_PI, 0, true);
+
+	// line from bottom right to top right
+	ctx.lineTo(x + w, y + radius.topRight);
+
+	// top right arc
+	ctx.arc(x + w - radius.topRight, y + radius.topRight, radius.topRight, 0, -HALF_PI, true);
+
+	// line from top right to top left
+	ctx.lineTo(x + radius.topLeft, y);
+}
+
+/**
  * Returns true if the point is inside the rectangle
  * @param {object} point - The point to test
  * @param {object} area - The rectangle
