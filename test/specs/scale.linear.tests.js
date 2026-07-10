@@ -654,6 +654,38 @@ describe('Linear Scale', function() {
     expect(labels[labels.length - 1]).toBe('1,010');
   });
 
+  it('Should not generate ticks outside of the max limit when includeBounds is false', function() {
+    var min = 2.404e-8;
+    var max = 2.4141e-8;
+    var chart = window.acquireChart({
+      type: 'scatter',
+      data: {
+        datasets: [{
+          xAxisID: 'x',
+          data: [{x: min, y: 0}, {x: max, y: 1}]
+        }]
+      },
+      options: {
+        scales: {
+          x: {
+            type: 'linear',
+            min: min,
+            max: max,
+            ticks: {
+              includeBounds: false
+            }
+          }
+        }
+      }
+    });
+
+    var ticks = chart.scales.x.ticks;
+    expect(ticks.length).toBeGreaterThan(0);
+    ticks.forEach(function(tick) {
+      expect(tick.value).toBeLessThanOrEqual(max);
+    });
+  });
+
   it('Should use min, max and stepSize to create fixed spaced ticks', function() {
     var chart = window.acquireChart({
       type: 'bar',
