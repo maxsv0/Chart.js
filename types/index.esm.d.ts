@@ -2993,6 +2993,12 @@ export type RadialLinearScaleOptions = CoreScaleOptions & {
    */
   beginAtZero: boolean;
 
+  /**
+   * Starting angle of the scale, in degrees. 0 puts the first point/label at the top.
+   * @default 0
+   */
+  startAngle: number;
+
   gridLines: GridLineOptions;
 
   /**

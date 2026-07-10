@@ -1,5 +1,5 @@
 import DatasetController from '../core/core.datasetController';
-import {toRadians, PI} from '../helpers/index';
+import {toRadians, PI, valueOrDefault} from '../helpers/index';
 
 function getStartAngleRadians(deg) {
   // radialLinear scale draws angleLines using startAngle. 0 is expected to be at top.
@@ -51,7 +51,9 @@ export default class PolarAreaController extends DatasetController {
     const scale = me._cachedMeta.rScale;
     const centerX = scale.xCenter;
     const centerY = scale.yCenter;
-    const datasetStartAngle = getStartAngleRadians(opts.startAngle);
+    // Keep the arcs aligned with the grid when the scale-level startAngle
+    // (options.scales.r.startAngle) is used; fall back to the chart-level option.
+    const datasetStartAngle = getStartAngleRadians(valueOrDefault(scale.options.startAngle, opts.startAngle));
     let angle = datasetStartAngle;
     let i;
 

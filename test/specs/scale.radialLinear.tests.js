@@ -529,6 +529,43 @@ describe('Test the radial linear scale', function() {
     }
   });
 
+  it('should rotate the scale using the scale-level startAngle option', function() {
+    var chart = window.acquireChart({
+      type: 'radar',
+      data: {
+        datasets: [{
+          data: [10, 5, 0, 25, 78]
+        }],
+        labels: ['label1', 'label2', 'label3', 'label4', 'label5']
+      },
+      options: {
+        scales: {
+          r: {
+            startAngle: 220
+          }
+        }
+      }
+    });
+
+    var radToNearestDegree = function(rad) {
+      return Math.round((360 * rad) / (2 * Math.PI));
+    };
+
+    var slice = 72; // (360 / 5)
+
+    for (var i = 0; i < 5; i++) {
+      expect(radToNearestDegree(chart.scales.r.getIndexAngle(i))).toBe((220 + (slice * i)) % 360);
+    }
+
+    // The scale-level option takes precedence over the legacy chart-level option.
+    chart.options.startAngle = 15;
+    chart.update();
+
+    for (var j = 0; j < 5; j++) {
+      expect(radToNearestDegree(chart.scales.r.getIndexAngle(j))).toBe((220 + (slice * j)) % 360);
+    }
+  });
+
   it('should correctly get the correct label alignment for all points', function() {
     var chart = window.acquireChart({
       type: 'radar',

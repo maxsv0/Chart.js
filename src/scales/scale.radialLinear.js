@@ -370,8 +370,10 @@ export default class RadialLinearScale extends LinearScaleBase {
   getIndexAngle(index) {
     const chart = this.chart;
     const angleMultiplier = TAU / chart.data.labels.length;
-    const options = chart.options || {};
-    const startAngle = options.startAngle || 0;
+    // The scale-level `startAngle` (options.scales.r.startAngle) wins, falling
+    // back to the legacy chart-level option so existing polar/radar configs are
+    // unaffected. 0 = first point at top.
+    const startAngle = valueOrDefault(this.options.startAngle, chart.options.startAngle) || 0;
 
     return _normalizeAngle(index * angleMultiplier + toRadians(startAngle));
   }
